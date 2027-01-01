@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, ChevronUp, CheckCircle, XCircle, AlertCircle, Info, ExternalLink, Copy, Globe, Clock, Database, Filter, Target, Layers, Award } from 'lucide-react';
+import { ChevronDown, ChevronUp, CheckCircle, XCircle, AlertCircle, Info, ExternalLink, Copy, Globe, Clock, Database, Filter, Target, Layers, Award, FileText } from 'lucide-react';
 import { cn, formatNumber, getConfidenceColor } from '@/lib/utils';
 import type { EvidenceRecord, StructuredQuery } from '@floatchat/shared-types';
 
@@ -53,7 +53,7 @@ export function EvidenceCard({ evidence, structuredQuery }: EvidenceCardProps) {
         <p className="text-sm text-muted-foreground">{label}</p>
         <p className="font-mono text-foreground truncate">{value ?? '—'}</p>
       </div>
-      {tooltip && <Info className="h-4 w-4 text-muted-foreground hover:text-foreground cursor-help" title={tooltip} />}
+      {tooltip && <span title={tooltip}><Info className="h-4 w-4 text-muted-foreground hover:text-foreground cursor-help" /></span>}
     </div>
   );
 

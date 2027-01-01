@@ -1,7 +1,7 @@
 // Chat/Response Types
 
-import type { StructuredQuery, Intent, EvidenceRecord, ConfidenceScore } from './query';
-import type { NumericClaim } from './evidence';
+import type { StructuredQuery, Intent } from './query';
+import type { EvidenceRecord, NumericClaim, QueryStep } from './evidence';
 
 export interface ChatRequest {
   message: string;
@@ -101,7 +101,7 @@ export interface QueryRunRecord {
   detected_language: string;
   normalized_intent: Intent;
   structured_query: StructuredQuery;
-  tool_calls: QueryStep[];
+  tool_calls: ToolCallStep[];
   execution_status: 'pending' | 'running' | 'success' | 'failed' | 'needs_clarification';
   created_at: string;
   evidence?: EvidenceRecord;
@@ -109,12 +109,7 @@ export interface QueryRunRecord {
   scenarios?: ScenarioRecord[];
 }
 
-export interface QueryStep {
-  step: number;
-  tool: string;
-  params: Record<string, unknown>;
-  result_count: number;
-  duration_ms?: number;
+export interface ToolCallStep extends QueryStep {
   status: 'success' | 'failed';
   error?: string;
 }
