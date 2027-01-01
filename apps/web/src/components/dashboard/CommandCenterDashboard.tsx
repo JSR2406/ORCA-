@@ -28,13 +28,13 @@ export function CommandCenterDashboard() {
   });
   
   const [mapLayers, setMapLayers] = useState<LayerToggle[]>([
-    { id: "observations", label: "ARGO Observations", visible: true },
+    { id: "observations", label: "Sample ARGO Observations", visible: true },
     { id: "waves", label: "Wave Height", visible: false },
     { id: "wind", label: "Wind Speed", visible: false },
     { id: "currents", label: "Currents", visible: false },
-    { id: "hazards", label: "Hazards & Alerts", visible: true },
+    { id: "hazards", label: "Sample Hazards & Alerts", visible: true },
     { id: "geofences", label: "Geofences (MPA/EEZ)", visible: false },
-    { id: "routes", label: "Route Analysis", visible: false },
+    { id: "routes", label: "Sample Route Analysis", visible: false },
   ]);
   
   const [mapCenter, setMapCenter] = useState<[number, number]>([15.0, 75.0]);
@@ -68,14 +68,14 @@ export function CommandCenterDashboard() {
       type: "cyclone", 
       severity: "moderate", 
       location: { lat: 16.5, lon: 71.2 },
-      description: "Cyclone warning - System moving NW at 15 km/h"
+      description: "Sample cyclone scenario - System moving NW at 15 km/h"
     },
     { 
       id: "haz-2", 
       type: "storm", 
       severity: "high", 
       location: { lat: 13.8, lon: 74.5 },
-      description: "Severe storm with gusts up to 90 km/h"
+      description: "Sample storm scenario with gusts up to 90 km/h"
     },
   ];
   
@@ -97,73 +97,70 @@ export function CommandCenterDashboard() {
             <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg flex items-center justify-center text-white font-bold">
               ORCA
             </div>
-            <h1 className="text-xl font-semibold text-gray-900">Marine Intelligence Platform</h1>
-            <span className={`px-2 py-1 text-xs rounded-full ${
-              metrics.systemStatus === "healthy" ? "bg-green-100 text-green-700" :
-              metrics.systemStatus === "degraded" ? "bg-yellow-100 text-yellow-700" :
-              "bg-red-100 text-red-700"
-            }`}>
-              {metrics.systemStatus.toUpperCase()}
-            </span>
+            <h1 className="text-xl font-semibold text-gray-900">Marine Intelligence Platform — Demo</h1>
+            <span className="px-2 py-1 text-xs rounded-full bg-amber-100 text-amber-900">SIMULATED</span>
           </div>
           
           <div className="flex items-center gap-4">
             <div className="text-right">
-              <div className="text-xs text-gray-500">Last Update</div>
+              <div className="text-xs text-gray-500">Sample timestamp</div>
               <div className="text-sm font-mono text-gray-900">{metrics.lastUpdate}</div>
             </div>
             <div className="w-px h-8 bg-gray-200"></div>
             <div className="text-right">
-              <div className="text-xs text-gray-500">Data Freshness</div>
+              <div className="text-xs text-gray-500">Sample data age</div>
               <div className="text-sm font-mono text-gray-900">{metrics.dataFreshness}</div>
             </div>
           </div>
         </div>
       </header>
       
+      <div role="note" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950">
+        Demonstration only. All observations, weather layers, hazards, route scores and system indicators on this dashboard are simulated examples; map layer components are placeholders; no live marine feeds are connected here. Not for navigation or safety decisions.
+      </div>
       {/* Metrics Bar */}
       <div className="bg-white border-b border-gray-200 px-4 py-3">
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-6 gap-4">
           <MetricCard 
-            label="Active Floats" 
+            label="Sample floats"
             value={metrics.activeFloats} 
             icon="🛰️"
             trend="+2 this week"
             trendUp={true}
           />
           <MetricCard 
-            label="Total Profiles" 
+            label="Sample profiles"
             value={metrics.totalProfiles.toLocaleString()} 
             icon="📊"
             trend="+45 today"
             trendUp={true}
           />
           <MetricCard 
-            label="Observations" 
+            label="Sample observations"
             value={metrics.recentObservations.toLocaleString()} 
             icon="📈"
             trend="+1,240 today"
             trendUp={true}
           />
           <MetricCard 
-            label="Active Hazards" 
+            label="Sample hazards"
             value={metrics.activeHazards} 
             icon="⚠️"
-            trend={metrics.activeHazards > 0 ? "Active alerts" : "No alerts"}
+            trend={metrics.activeHazards > 0 ? "Example alerts" : "No sample alerts"}
             trendUp={metrics.activeHazards === 0}
             alert={metrics.activeHazards > 0}
           />
           <MetricCard 
-            label="Active Routes" 
+            label="Sample routes"
             value={metrics.activeRoutes} 
             icon="🗺️"
             trend="2 planned"
           />
           <MetricCard 
-            label="Data Freshness" 
+            label="Sample data age"
             value={metrics.dataFreshness} 
             icon="🕐"
-            trend="Updated 15 min ago"
+            trend="Fixed example (not refreshed)"
           />
         </div>
       </div>
@@ -197,7 +194,7 @@ export function CommandCenterDashboard() {
           </div>
           
           <div className="p-4 border-t border-gray-200">
-            <div className="font-semibold text-sm mb-2">Recent Queries</div>
+            <div className="font-semibold text-sm mb-2">Example Queries</div>
             <div className="space-y-2 text-sm text-gray-600">
               <div className="p-2 bg-gray-50 rounded-lg">
                 <div className="font-medium">Temperature in Arabian Sea</div>
@@ -215,23 +212,23 @@ export function CommandCenterDashboard() {
           </div>
           
           <div className="p-4 border-t border-gray-200">
-            <div className="font-semibold text-sm mb-2">System Status</div>
+            <div className="font-semibold text-sm mb-2">Example system components (not monitored)</div>
             <div className="space-y-1 text-xs text-gray-600">
               <div className="flex justify-between">
                 <span>API Gateway</span>
-                <span className="text-green-600">● Online</span>
+                <span className="text-amber-700">● Simulated</span>
               </div>
               <div className="flex justify-between">
                 <span>Database</span>
-                <span className="text-green-600">● Connected</span>
+                <span className="text-amber-700">● Simulated</span>
               </div>
               <div className="flex justify-between">
                 <span>ARGO Pipeline</span>
-                <span className="text-green-600">● Running</span>
+                <span className="text-amber-700">● Simulated</span>
               </div>
               <div className="flex justify-between">
                 <span>Voice Services</span>
-                <span className="text-green-600">● Ready</span>
+                <span className="text-amber-700">● Simulated</span>
               </div>
             </div>
           </div>
