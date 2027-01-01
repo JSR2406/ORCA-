@@ -76,7 +76,8 @@ export function TimeSeriesChart({ data, config, className, height = 400 }: BaseC
             dataKey="x"
             type="category"
             label={{ value: config.xAxis?.label || 'Date', position: 'bottom', offset: 20 }}
-            tick={{ rotation: 45, dy: 10 }}
+            angle={45}
+            tick={{ dy: 10 }}
             tickFormatter={(v) => {
               try { return new Date(v).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }); } catch { return v; }
             }}
@@ -123,7 +124,7 @@ export function AnomalyChart({ data, config, className, height = 400 }: BaseChar
           <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
           <XAxis
             dataKey="x"
-            type={config.xAxis?.type || 'category'}
+            type={config.xAxis?.type === 'linear' ? 'number' : 'category'}
             label={{ value: config.xAxis?.label || 'Location', position: 'bottom', offset: 20 }}
           />
           <YAxis
@@ -283,7 +284,6 @@ export function ProfileChart({ data, config, className, height = 400 }: BaseChar
             fill="#0ea5e9"
             stroke="#0ea5e9"
             shape="circle"
-            size={4}
           />
         </ScatterChart>
       </ResponsiveContainer>

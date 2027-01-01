@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Map, TileLayer, GeoJSON, CircleMarker, Polyline, Popup } from "react-leaflet";
-import L from "leaflet";
+import { useState } from "react";
+import { GeoJSON, CircleMarker, Polyline, Popup } from "react-leaflet";
+import type { Feature, Polygon } from "geojson";
 import "leaflet/dist/leaflet.css";
 
-// Fix Leaflet default icon issue
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-});
+interface Location { lat: number; lon: number }
+interface WaveObservation extends Location { wave_height?: number; wave_period?: number; wave_direction?: number }
+interface WindObservation extends Location { wind_speed?: number; wind_direction?: number }
+interface CurrentObservation extends Location { current_speed?: number; current_direction?: number }
+type Severity = "low" | "moderate" | "high" | "critical";
+interface Hazard { location: Location; severity: Severity; hazard_type?: string; description: string }
+interface Geofence { name: string; type: string; coordinates: Polygon["coordinates"] }
+interface OceanObservation extends Location { float_id: number; profile_id: number; date: string; temperature?: number; salinity?: number }
 
 export interface MapLayerProps {
   center: [number, number];
@@ -58,7 +59,7 @@ const riskColorScale = (score: number) => {
 };
 
 // Wave Layer
-export function WaveLayer({ data }: { data: any[] }) {
+export function WaveLayer({ data }: { data: WaveObservation[] }) {
   if (!data?.length) return null;
   
   return (
@@ -89,7 +90,7 @@ export function WaveLayer({ data }: { data: any[] }) {
 }
 
 // Wind Layer
-export function WindLayer({ data }: { data: any[] }) {
+export function WindLayer({ data }: { data: WindObservation[] }) {
   if (!data?.length) return null;
   
   return (
@@ -119,7 +120,7 @@ export function WindLayer({ data }: { data: any[] }) {
 }
 
 // Current Layer
-export function CurrentLayer({ data }: { data: any[] }) {
+export function CurrentLayer({ data }: { data: CurrentObservation[] }) {
   if (!data?.length) return null;
   
   return (
@@ -149,7 +150,7 @@ export function CurrentLayer({ data }: { data: any[] }) {
 }
 
 // Hazard Layer
-export function HazardLayer({ data }: { data: any[] }) {
+export function HazardLayer({ data }: { data: Hazard[] }) {
   if (!data?.length) return null;
   
   const severityColors = {
@@ -167,7 +168,7 @@ export function HazardLayer({ data }: { data: any[] }) {
           center={[hazard.location?.lat, hazard.location?.lon]}
           radius={12}
           pathOptions={{
-            fillColor: severityColors[hazard.severity as keyof typeof severityColors] || "#e76f51",
+            fillColor: severityColors[hazard.severity],
             fillOpacity: 0.8,
             color: "#fff",
             weight: 2,
@@ -202,14 +203,14 @@ export function RouteLayer({
   
   return (
     <Polyline
-      positions={route}
+      positions={route.map(({ lat, lon }): [number, number] => [lat, lon])}
       pathOptions={{
         color,
         weight: 4,
         opacity: 0.8,
         dashArray: riskScore && riskScore > 0.5 ? "10, 5" : undefined,
       }}
-      onClick={(e) => onClick?.(e.latlng.lat, e.latlng.lng)}
+      eventHandlers={{ click: (e) => onClick?.(e.latlng.lat, e.latlng.lng) }}
     >
       <Popup>
         <div className="text-sm">
@@ -226,8 +227,16 @@ export function RouteLayer({
   );
 }
 
+function geofenceFeature(geofence: Geofence): Feature<Polygon> {
+  return {
+    type: "Feature",
+    properties: { name: geofence.name, type: geofence.type },
+    geometry: { type: "Polygon", coordinates: geofence.coordinates },
+  };
+}
+
 // Geofence Layer
-export function GeofenceLayer({ data }: { data: any[] }) {
+export function GeofenceLayer({ data }: { data: Geofence[] }) {
   if (!data?.length) return null;
   
   return (
@@ -235,14 +244,7 @@ export function GeofenceLayer({ data }: { data: any[] }) {
       {data.map((geofence, i) => (
         <GeoJSON
           key={`geofence-${i}`}
-          data={{
-            type: "Feature",
-            properties: { name: geofence.name, type: geofence.type },
-            geometry: {
-              type: "Polygon",
-              coordinates: geofence.coordinates || [],
-            },
-          }}
+          data={geofenceFeature(geofence)}
           style={() => ({
             fillColor: "#e76f51",
             fillOpacity: 0.2,
@@ -269,8 +271,8 @@ export function ObservationLayer({
   data, 
   onClick 
 }: { 
-  data: any[];
-  onClick?: (lat: number, lng: number, profile: any) => void;
+  data: OceanObservation[];
+  onClick?: (lat: number, lng: number, profile: OceanObservation) => void;
 }) {
   if (!data?.length) return null;
   

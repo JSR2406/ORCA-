@@ -81,3 +81,8 @@ jobs:
       
     - name: Type check
       run: npm run typecheck
+
+    - name: Production build
+      env:
+        NEXT_TELEMETRY_DISABLED: "1"
+      run: npm run build
